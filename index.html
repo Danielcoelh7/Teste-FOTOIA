@@ -134,13 +134,74 @@
                 "nota": "",
                 "passoCm": 30,
                 "gravadoEm": "2026-10-14T14:03:00.389Z"
+            },
+            "Rampa menor|patio": {
+                "legs": [
+                    { "rumo": 334, "m": 8.7 }
+                ],
+                "nota": "Ande seguindo a parede ao lado esquerdo",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:42:33.922Z"
+            },
+            "patio|patio central": {
+                "legs": [
+                    { "rumo": 245, "m": 4.8 },
+                    { "rumo": 335, "m": 5.7, "nota": "A porta para o central estará à frente" }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:44:38.579Z"
+            },
+            "patio central|Central": {
+                "legs": [
+                    { "rumo": 327, "m": 4.8 }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:46:03.973Z"
+            },
+            "Central|corredor biblioteca": {
+                "legs": [
+                    { "rumo": 63, "m": 3.9 }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:46:37.600Z"
+            },
+            "corredor biblioteca|biblioteca": {
+                "legs": [
+                    { "rumo": 61, "m": 10.8 },
+                    { "rumo": 152, "m": 1.2, "nota": "A porta estará à direita" }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:47:28.018Z"
+            },
+            "Central|rampa0": {
+                "legs": [
+                    { "rumo": 58, "m": 5.4 },
+                    { "rumo": 334, "m": 2.7, "nota": "procure o piso tátil" },
+                    { "rumo": 57, "m": 1.8 }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:48:37.986Z"
+            },
+            "Central|caminho cantina": {
+                "legs": [
+                    { "rumo": 61, "m": 3.6 },
+                    { "rumo": 336, "m": 5.1, "nota": "Siga o piso tátil adiante" }
+                ],
+                "nota": "ande com a parede a esquerda até o bebedouro",
+                "passoCm": 30,
+                "gravadoEm": "2026-10-20T13:49:29.182Z"
             }
         };
 
         const locais = {
             "Portaria": { x: 439, y: 18, z: 0, vizinhos: ["Caminho entrada"], silencioso: false },
             "Caminho entrada": { x: 434, y: 107, z: 0, vizinhos: ["Portaria", "Rampa maior", "Entrada Refeitório"], silencioso: false },
-            "Entrada Refeitório": { x: 380, y: 150, z: 0, vizinhos: ["Rampa maior", "Caminho entrada", "Refeitorio"], silencioso: false },
+            "Entrada Refeitório": { x: 380, y: 150, z: 0, vizinhos: ["Rampa maior", "Caminho entrada", "Refeitorio fora"], silencioso: false },
             "Refeitorio fora": { x: 373, y: 191, z: 0, vizinhos: ["Refeitorio", "Entrada Refeitório"], silencioso: false },
             "Refeitorio": { x: 328, y: 258, z: 0, vizinhos: ["Refeitorio fora", "Saida do refeitório"], silencioso: false },
             "Saida do refeitório": { x: 107, y: 418, z: 0, vizinhos: ["Refeitorio", "Rampa maior"], silencioso: true },
@@ -153,9 +214,9 @@
             "corredor biblioteca": { x: 300, y: 600, z: 0, vizinhos: ["caminho centro", "biblioteca", "rampa0"], silencioso: false },
 
             "caminho centro": { x: 400, y: 600, z: 0, vizinhos: ["corredor biblioteca", "Central", "Escada0", "rampa0"], silencioso: false },
-            "Central": { x: 450, y: 600, z: 0, vizinhos: ["caminho centro", "corredor biblioteca", "patio central", "rampa0", "Escada0"], silencioso: false },
+            "Central": { x: 450, y: 600, z: 0, vizinhos: ["caminho centro", "corredor biblioteca", "patio central", "rampa0", "Escada0", "caminho cantina"], silencioso: false },
 
-            "caminho cantina": { x: 400, y: 700, z: 0, vizinhos: ["rampa0", "cantina"], silencioso: false },
+            "caminho cantina": { x: 400, y: 700, z: 0, vizinhos: ["rampa0", "cantina", "Central"], silencioso: false },
             "cantina": { x: 400, y: 800, z: 0, vizinhos: ["caminho cantina"], silencioso: false },
             "Escada0": { x: 450, y: 650, z: 0, vizinhos: ["patio central", "caminho centro", "Central"], silencioso: false },
 
@@ -946,20 +1007,29 @@
             if (localIdentificado) atualizarNavegacao(localIdentificado);
         }
 
+        // Quantos "saltos" no mapa a partir do local atual ainda são aceitos numa foto.
+        // 1 = só vizinhos diretos. 2 = também os vizinhos dos vizinhos (útil se a pessoa pulou um ponto).
+        const MAX_SALTOS = 2;
+        let saltosAtuais = {};
+
         function obterClassesPermitidas(inicio) {
             if (!inicio || !locais[inicio]) return null;
-            let permitidos = [inicio], visitados = [inicio], fila = [inicio];
+            const saltos = {};
+            saltos[inicio] = 0;
+            const fila = [inicio];
             while (fila.length > 0) {
-                let atual = fila.shift();
-                locais[atual].vizinhos.forEach(v => {
-                    if (!visitados.includes(v)) {
-                        visitados.push(v);
-                        if (locais[v].silencioso) fila.push(v);
-                        else permitidos.push(v);
-                    }
-                });
+                const atual = fila.shift();
+                for (const v of locais[atual].vizinhos) {
+                    if (!locais[v]) continue;
+                    const s = saltos[atual] + (locais[v].silencioso ? 0 : 1); // nó silencioso não conta como salto
+                    if (s > MAX_SALTOS) continue;
+                    if (saltos[v] === undefined || s < saltos[v]) { saltos[v] = s; fila.push(v); }
+                }
             }
-            return permitidos;
+            // o destino sempre pode ser reconhecido (ex.: pessoa já chegou)
+            if (destinoAtual && locais[destinoAtual] && saltos[destinoAtual] === undefined) saltos[destinoAtual] = MAX_SALTOS;
+            saltosAtuais = saltos;
+            return Object.keys(saltos).filter(n => n === inicio || !locais[n].silencioso);
         }
 
         function desbloquearAudio() {
@@ -1141,7 +1211,8 @@
                     if (bloqueado) continue;
 
                     // vizinhos do local atual ganham o multiplicador (o próprio local não)
-                    const ehVizinho = localIdentificado !== null && nomeClasse !== localIdentificado;
+                    // (vizinhos diretos ganham o bônus; os de 2 saltos entram sem bônus)
+                    const ehVizinho = localIdentificado !== null && nomeClasse !== localIdentificado && (saltosAtuais[nomeClasse] || 1) <= 1;
                     const probAjustada = ehVizinho ? prob * MULT_VIZINHO : prob;
 
                     if (prob > 0.01) {
