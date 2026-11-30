@@ -2,8 +2,6 @@ Campus Acessível: Navegação Inclusiva com Inteligência Artificial
 
 Aplicação web que ajuda pessoas com deficiência visual a se orientarem dentro de um campus. O usuário tira uma foto com o celular, a inteligência artificial reconhece o local onde ele está e o sistema o guia até o destino com instruções faladas, sem depender de GPS nem de infraestrutura cara.
 
-Projeto de extensão desenvolvido por Daniel Souza Coelho, sob coordenação de Nelson Nascimento Junior. Apresentado na Feicitec e na CONEMAC.
-
 
 
 Como funciona
@@ -26,13 +24,16 @@ Voz: síntese de voz em português (pt-BR) e comandos falados como "onde estou",
 Navegação por gestos: um toque aciona o microfone e dois toques rápidos acionam a câmera.
 Feedback tátil e sonoro: vibrações e bipes rítmicos para sinalizar curvas e escadas.
 Compatibilidade com leitores de tela (VoiceOver) e ajustes para Safari/iOS.
-Tecnologias
+
+
 Área	Tecnologia
-Interface	HTML semântico, CSS e JavaScript puro
-Visão computacional	Teachable Machine e TensorFlow.js
-Rotas	Grafo e algoritmo A*
-Voz	Web Speech API (SpeechSynthesis e SpeechRecognition)
-Acessibilidade	Diretrizes do eMAG, VoiceOver, vibração e bipes
+  Interface	HTML semântico, CSS e JavaScript puro
+  Visão computacional	Teachable Machine e TensorFlow.js
+  Rotas	Grafo e algoritmo A*
+  Voz	Web Speech API (SpeechSynthesis e SpeechRecognition)
+  Acessibilidade	Diretrizes do eMAG, VoiceOver, vibração e bipes
+
+  
 Como usar
 Abra o site em um celular, de preferência com Chrome (Android) ou Safari (iOS).
 Toque em Iniciar sistema e aguarde o carregamento das redes neurais.
@@ -45,7 +46,7 @@ Estrutura do mapa
 
 O mapa fica no objeto locais, em que cada ponto é um nó do grafo:
 
-js
+js : 
 "Rampa maior": {
   x: 443, y: 369, z: 0,                 // coordenadas (z = andar)
   vizinhos: ["Caminho entrada", "Rampa menor", "Centro"],
@@ -61,14 +62,14 @@ instrucoesComContexto, no formato "ANTERIOR|ATUAL|PROXIMO", que tem prioridade q
 Trechos sem instrução cadastrada usam um texto genérico ("Siga para X").
 
 Limitações
-
 O Campus Acessível não é um GPS, e isso define seus limites:
+  Locais muito parecidos (rampas, escadas) e espaços muito amplos oferecem poucos elementos que diferenciem um ponto do outro, o que dificulta o reconhecimento.
+  Início no meio do caminho: em espaços amplos, se o sistema for iniciado fora de um ponto conhecido, ele não consegue dar uma instrução exata.
+  Portas de salas de aula são muito parecidas entre si, e a IA tem dificuldade de diferenciá-las.
 
-Locais muito parecidos (rampas, escadas) e espaços muito amplos oferecem poucos elementos que diferenciem um ponto do outro, o que dificulta o reconhecimento.
-Início no meio do caminho: em espaços amplos, se o sistema for iniciado fora de um ponto conhecido, ele não consegue dar uma instrução exata.
-Portas de salas de aula são muito parecidas entre si, e a IA tem dificuldade de diferenciá-las.
 Próximos passos
-Identificadores visuais no chão (pinturas com padrões de alto contraste) em rampas, escadas e áreas amplas.
-Identificação visual em cada porta de sala de aula.
-Pontos de ancoragem nos espaços amplos, onde o usuário confirma a posição antes de ser guiado.
-Ampliar a validação com pessoas com deficiência visual.
+  Identificadores visuais no chão (pinturas com padrões de alto contraste) em rampas, escadas e áreas amplas.
+  Identificação visual em cada porta de sala de aula.
+  Pontos de ancoragem nos espaços amplos, onde o usuário confirma a posição antes de ser guiado.
+  Ampliar a validação com pessoas com deficiência visual. ssssss
+
