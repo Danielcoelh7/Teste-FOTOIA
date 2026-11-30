@@ -4,7 +4,7 @@ Aplicação web que ajuda pessoas com deficiência visual a se orientarem dentro
 
 Projeto de extensão desenvolvido por Daniel Souza Coelho, sob coordenação de Nelson Nascimento Junior. Apresentado na Feicitec e na CONEMAC.
 
-🔗 Demonstração: adicione aqui o link do site (GitHub Pages)
+
 
 Como funciona
 Andar: o usuário diz em voz alta em qual andar está (por exemplo, "primeiro" ou "térreo").
